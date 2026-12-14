@@ -26,7 +26,7 @@ interface TodoStore {
   updateThing: (id: string, name: string, color?: string) => Promise<void>;
   deleteThing: (id: string) => Promise<void>;
 
-  // Todo actions
+  // Item actions
   addTodo: (
     thingName: string,
     note: string,

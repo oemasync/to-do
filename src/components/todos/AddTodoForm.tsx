@@ -8,9 +8,15 @@ import { useTodoStore } from "@/lib/store";
 import { Priority } from "@/types";
 
 interface AddTodoFormProps {
-  onComplete?: () => void;
-  defaultThing?: string;
+  readonly onComplete?: () => void;
+  readonly defaultThing?: string;
 }
+
+const PRIORITY_STYLES: Record<Priority, string> = {
+  low: "bg-green-500/20 text-green-400",
+  medium: "bg-yellow-500/20 text-yellow-400",
+  high: "bg-red-500/20 text-red-400",
+};
 
 export function AddTodoForm({ onComplete, defaultThing }: AddTodoFormProps) {
   const [thingName, setThingName] = useState(defaultThing || "");
@@ -126,11 +132,7 @@ export function AddTodoForm({ onComplete, defaultThing }: AddTodoFormProps) {
             className={cn(
               "px-2 py-1 text-xs rounded-md transition-colors",
               priority === p
-                ? p === "high"
-                  ? "bg-red-500/20 text-red-400"
-                  : p === "medium"
-                    ? "bg-yellow-500/20 text-yellow-400"
-                    : "bg-green-500/20 text-green-400"
+                ? PRIORITY_STYLES[p]
                 : "bg-muted text-muted-foreground hover:bg-muted/80",
             )}
           >

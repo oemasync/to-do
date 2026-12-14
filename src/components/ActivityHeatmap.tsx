@@ -6,8 +6,8 @@ import { ActivityLog } from "@/types";
 import { cn } from "@/lib/utils";
 
 interface ActivityHeatmapProps {
-  logs: ActivityLog[];
-  days?: number;
+  readonly logs: readonly ActivityLog[];
+  readonly days?: number;
 }
 
 export function ActivityHeatmap({ logs, days = 84 }: ActivityHeatmapProps) {
@@ -77,8 +77,11 @@ export function ActivityHeatmap({ logs, days = 84 }: ActivityHeatmapProps) {
         {/* Day labels row */}
         <div className="flex gap-0.5">
           <div className="w-8" />
-          {weeks.map((_, wi) => (
-            <div key={wi} className="w-3 h-3" />
+          {weeks.map((week) => (
+            <div
+              key={week[0] ? format(week[0].date, "yyyy-MM-dd") : "empty-week"}
+              className="w-3 h-3"
+            />
           ))}
         </div>
 
@@ -88,12 +91,15 @@ export function ActivityHeatmap({ logs, days = 84 }: ActivityHeatmapProps) {
             <div className="w-8 text-[10px] text-muted-foreground text-right pr-1.5">
               {dayOfWeek % 2 === 1 ? dayLabels[dayOfWeek] : ""}
             </div>
-            {weeks.map((week, wi) => {
+            {weeks.map((week) => {
               const cell = week.find((c) => c.dayOfWeek === dayOfWeek);
-              if (!cell) return <div key={wi} className="w-3 h-3" />;
+              const weekKey = week[0]
+                ? format(week[0].date, "yyyy-MM-dd")
+                : "empty-week";
+              if (!cell) return <div key={weekKey} className="w-3 h-3" />;
               return (
                 <div
-                  key={wi}
+                  key={format(cell.date, "yyyy-MM-dd")}
                   title={`${format(cell.date, "MMM d")}: ${cell.count} completions`}
                   className={cn(
                     "w-3 h-3 rounded-[2px] transition-colors",
@@ -108,8 +114,8 @@ export function ActivityHeatmap({ logs, days = 84 }: ActivityHeatmapProps) {
         {/* Legend */}
         <div className="flex items-center gap-1 mt-2 ml-8">
           <span className="text-[10px] text-muted-foreground mr-1">Less</span>
-          {levelColors.map((color, i) => (
-            <div key={i} className={cn("w-3 h-3 rounded-[2px]", color)} />
+          {levelColors.map((color) => (
+            <div key={color} className={cn("w-3 h-3 rounded-[2px]", color)} />
           ))}
           <span className="text-[10px] text-muted-foreground ml-1">More</span>
         </div>

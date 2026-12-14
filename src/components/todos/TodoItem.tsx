@@ -20,8 +20,8 @@ import { useTodoStore } from "@/lib/store";
 import { Todo, Priority, Recurrence } from "@/types";
 
 interface TodoItemProps {
-  todo: Todo;
-  showThingName?: boolean;
+  readonly todo: Todo;
+  readonly showThingName?: boolean;
 }
 
 export function TodoItem({ todo, showThingName = false }: TodoItemProps) {
@@ -164,9 +164,9 @@ export function TodoItem({ todo, showThingName = false }: TodoItemProps) {
               {/* Tags */}
               {tags.length > 0 && !isEditing && (
                 <div className="flex gap-1 mt-1 flex-wrap">
-                  {tags.map((tag, i) => (
+                  {tags.map((tag) => (
                     <Badge
-                      key={i}
+                      key={tag}
                       variant="outline"
                       className="text-xs px-1.5 py-0"
                     >

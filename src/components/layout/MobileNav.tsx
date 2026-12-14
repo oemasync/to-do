@@ -10,10 +10,8 @@ import {
   Settings,
   Calendar,
   LayoutGrid,
-  Menu,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 
 export function MobileNav() {
   const pathname = usePathname();
@@ -55,20 +53,13 @@ export function MobileNav() {
 
       {/* Mobile Sidebar (hidden by default) */}
       <div id="mobile-sidebar" className="fixed inset-0 z-50 hidden md:hidden">
-        <div
+        <button
+          type="button"
           className="absolute inset-0 bg-background/80 backdrop-blur-sm"
           onClick={() => {
             const sidebar = document.getElementById("mobile-sidebar");
             sidebar?.classList.add("hidden");
           }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              const sidebar = document.getElementById("mobile-sidebar");
-              sidebar?.classList.add("hidden");
-            }
-          }}
-          role="button"
-          tabIndex={0}
           aria-label="Close sidebar"
         />
         <div className="absolute left-0 top-0 bottom-0 w-72 bg-card border-r border-border p-4">

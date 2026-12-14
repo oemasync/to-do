@@ -38,8 +38,25 @@ const THING_COLORS = [
 ];
 
 interface ThingSectionProps {
-  thing: Thing;
-  defaultOpen?: boolean;
+  readonly thing: Thing;
+  readonly defaultOpen?: boolean;
+}
+
+async function copyTextToClipboard(text: string): Promise<void> {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  // Fallback for non-secure contexts (HTTP over LAN), where the
+  // Clipboard API is unavailable.
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.left = "-9999px";
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  document.body.removeChild(textarea);
 }
 
 export function ThingSection({ thing, defaultOpen = true }: ThingSectionProps) {
@@ -90,20 +107,7 @@ export function ThingSection({ thing, defaultOpen = true }: ThingSectionProps) {
     const text = JSON.stringify(exportData, null, 2);
 
     try {
-      // Try clipboard API first (requires HTTPS or localhost)
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-      } else {
-        // Fallback for non-secure contexts (HTTP over LAN)
-        const textarea = document.createElement("textarea");
-        textarea.value = text;
-        textarea.style.position = "fixed";
-        textarea.style.left = "-9999px";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-      }
+      await copyTextToClipboard(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
@@ -114,18 +118,7 @@ export function ThingSection({ thing, defaultOpen = true }: ThingSectionProps) {
   const handleCopyLink = async () => {
     const url = `${window.location.origin}/things/${thing.id}`;
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(url);
-      } else {
-        const textarea = document.createElement("textarea");
-        textarea.value = url;
-        textarea.style.position = "fixed";
-        textarea.style.left = "-9999px";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-      }
+      await copyTextToClipboard(url);
       setLinkCopied(true);
       setTimeout(() => setLinkCopied(false), 2000);
     } catch (err) {
@@ -137,28 +130,16 @@ export function ThingSection({ thing, defaultOpen = true }: ThingSectionProps) {
     <div className="border border-border rounded-lg bg-card overflow-hidden">
       {/* Header */}
       <div
-        onClick={() => !isEditing && setIsOpen(!isOpen)}
-        onKeyDown={(e) => {
-          if (!isEditing && (e.key === "Enter" || e.key === " ")) {
-            e.preventDefault();
-            setIsOpen(!isOpen);
-          }
-        }}
-        role="button"
-        tabIndex={0}
-        aria-expanded={isOpen}
         className={
           isEditing
             ? "p-3"
-            : "w-full flex items-center gap-3 p-3 hover:bg-accent/50 transition-colors cursor-pointer"
+            : "w-full flex items-center gap-3 p-3 hover:bg-accent/50 transition-colors"
         }
       >
         {isEditing ? (
           <div
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => e.stopPropagation()}
-            role="button"
-            tabIndex={-1}
           >
             {/* Main row: chevron, color, name, save */}
             <div className="flex items-center gap-3">
@@ -220,29 +201,36 @@ export function ThingSection({ thing, defaultOpen = true }: ThingSectionProps) {
           </div>
         ) : (
           <>
-            {isOpen ? (
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
-            ) : (
-              <ChevronRight className="h-4 w-4 text-muted-foreground" />
-            )}
+            <button
+              type="button"
+              onClick={() => setIsOpen(!isOpen)}
+              aria-expanded={isOpen}
+              className="flex items-center gap-3 flex-1 text-left min-w-0"
+            >
+              {isOpen ? (
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              ) : (
+                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              )}
 
-            <div
-              className="w-3 h-3 rounded-full"
-              style={{ backgroundColor: thing.color }}
-            />
-
-            <span className="font-medium flex-1 text-left">{thing.name}</span>
-
-            <span className="text-sm text-muted-foreground">
-              {completedCount}/{totalCount}
-            </span>
-
-            <div className="w-24 h-2 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-primary transition-all"
-                style={{ width: progress + "%" }}
+                className="w-3 h-3 rounded-full shrink-0"
+                style={{ backgroundColor: thing.color }}
               />
-            </div>
+
+              <span className="font-medium flex-1 text-left">{thing.name}</span>
+
+              <span className="text-sm text-muted-foreground">
+                {completedCount}/{totalCount}
+              </span>
+
+              <div className="w-24 h-2 bg-muted rounded-full overflow-hidden shrink-0">
+                <div
+                  className="h-full bg-primary transition-all"
+                  style={{ width: progress + "%" }}
+                />
+              </div>
+            </button>
 
             {/* Copy JSON Button */}
             <Button
@@ -331,7 +319,7 @@ export function ThingSection({ thing, defaultOpen = true }: ThingSectionProps) {
         )}
       </div>
 
-      {/* Todo List */}
+      {/* Item list */}
       {isOpen && (
         <div className="px-3 pb-3">
           {thingTodos.length === 0 ? (
@@ -361,7 +349,7 @@ export function ThingSection({ thing, defaultOpen = true }: ThingSectionProps) {
   );
 }
 
-function CompletedSection({ todos }: { todos: Todo[] }) {
+function CompletedSection({ todos }: { readonly todos: readonly Todo[] }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
