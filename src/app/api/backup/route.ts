@@ -79,6 +79,7 @@ export async function GET() {
 
     return NextResponse.json({ success: true, data: files });
   } catch (error) {
+    console.error("Failed to list backups:", error);
     return NextResponse.json(
       { success: false, error: "Failed to list backups" },
       { status: 500 },

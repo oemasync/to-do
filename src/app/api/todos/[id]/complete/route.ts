@@ -60,7 +60,7 @@ export async function PATCH(
     },
   });
 
-  // Auto-create next recurring todo when completing
+  // Auto-create next recurring item when completing
   if (newCompleted && todo.recurrence) {
     const nextDueDate = getNextDueDate(todo.dueDate, todo.recurrence);
 

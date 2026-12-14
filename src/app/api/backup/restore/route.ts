@@ -37,11 +37,7 @@ export async function POST(request: Request) {
   try {
     const { filename } = await request.json();
 
-    if (
-      !filename ||
-      !filename.startsWith("backup-") ||
-      !filename.endsWith(".json")
-    ) {
+    if (!(filename?.startsWith("backup-") && filename?.endsWith(".json"))) {
       return NextResponse.json(
         { success: false, error: "Invalid filename" },
         { status: 400 },
