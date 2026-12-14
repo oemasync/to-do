@@ -49,6 +49,30 @@ export default function CalendarPage() {
 
   const selectedDateTodos = selectedDate ? getTodosForDate(selectedDate) : [];
 
+  const renderSelectedDayContent = () => {
+    if (!selectedDate) {
+      return (
+        <p className="text-muted-foreground text-center py-4">
+          Click a day to see todos.
+        </p>
+      );
+    }
+    if (selectedDateTodos.length === 0) {
+      return (
+        <p className="text-muted-foreground text-center py-4">
+          No todos due this day.
+        </p>
+      );
+    }
+    return (
+      <div className="space-y-2">
+        {selectedDateTodos.map((todo) => (
+          <TodoItem key={todo.id} todo={todo} showThingName />
+        ))}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       {/* Header */}
@@ -99,7 +123,7 @@ export default function CalendarPage() {
 
             {/* Days */}
             <div className="grid grid-cols-7 gap-1">
-              {days.map((day, i) => {
+              {days.map((day) => {
                 const dayTodos = getTodosForDate(day);
                 const isCurrentMonth =
                   day.getMonth() === currentMonth.getMonth();
@@ -107,13 +131,14 @@ export default function CalendarPage() {
                 const hasOverdue = dayTodos.some(
                   (t) =>
                     !t.completed &&
-                    isPast(new Date(t.dueDate!)) &&
-                    !isToday(new Date(t.dueDate!)),
+                    t.dueDate != null &&
+                    isPast(new Date(t.dueDate)) &&
+                    !isToday(new Date(t.dueDate)),
                 );
 
                 return (
                   <button
-                    key={i}
+                    key={format(day, "yyyy-MM-dd")}
                     onClick={() => setSelectedDate(day)}
                     className={cn(
                       "min-h-[80px] p-1 rounded-lg border text-left transition-colors",
@@ -135,21 +160,26 @@ export default function CalendarPage() {
                     </span>
                     {dayTodos.length > 0 && (
                       <div className="mt-1 space-y-0.5">
-                        {dayTodos.slice(0, 3).map((todo) => (
-                          <div
-                            key={todo.id}
-                            className={cn(
-                              "text-xs px-1 py-0.5 rounded truncate",
-                              todo.completed
-                                ? "bg-green-500/20 text-green-400 line-through"
-                                : hasOverdue
-                                  ? "bg-red-500/20 text-red-400"
-                                  : "bg-muted text-muted-foreground",
-                            )}
-                          >
-                            {todo.note}
-                          </div>
-                        ))}
+                        {dayTodos.slice(0, 3).map((todo) => {
+                          let todoClass = "bg-muted text-muted-foreground";
+                          if (todo.completed) {
+                            todoClass =
+                              "bg-green-500/20 text-green-400 line-through";
+                          } else if (hasOverdue) {
+                            todoClass = "bg-red-500/20 text-red-400";
+                          }
+                          return (
+                            <div
+                              key={todo.id}
+                              className={cn(
+                                "text-xs px-1 py-0.5 rounded truncate",
+                                todoClass,
+                              )}
+                            >
+                              {todo.note}
+                            </div>
+                          );
+                        })}
                         {dayTodos.length > 3 && (
                           <span className="text-xs text-muted-foreground">
                             +{dayTodos.length - 3} more
@@ -173,25 +203,7 @@ export default function CalendarPage() {
                 : "Select a day"}
             </CardTitle>
           </CardHeader>
-          <CardContent>
-            {selectedDate ? (
-              selectedDateTodos.length > 0 ? (
-                <div className="space-y-2">
-                  {selectedDateTodos.map((todo) => (
-                    <TodoItem key={todo.id} todo={todo} showThingName />
-                  ))}
-                </div>
-              ) : (
-                <p className="text-muted-foreground text-center py-4">
-                  No todos due this day.
-                </p>
-              )
-            ) : (
-              <p className="text-muted-foreground text-center py-4">
-                Click a day to see todos.
-              </p>
-            )}
-          </CardContent>
+          <CardContent>{renderSelectedDayContent()}</CardContent>
         </Card>
       </div>
     </div>

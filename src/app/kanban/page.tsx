@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { format, isPast, isToday } from "date-fns";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTodoStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -161,9 +160,9 @@ export default function KanbanPage() {
                       {/* Tags */}
                       {tags.length > 0 && (
                         <div className="flex gap-1 flex-wrap pl-6">
-                          {tags.map((tag, i) => (
+                          {tags.map((tag) => (
                             <Badge
-                              key={i}
+                              key={tag}
                               variant="secondary"
                               className="text-xs px-1.5 py-0"
                             >

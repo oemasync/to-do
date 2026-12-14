@@ -1,16 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { AddTodoForm } from "@/components/todos/AddTodoForm";
 import { TodoItem } from "@/components/todos/TodoItem";
 import { useTodoStore } from "@/lib/store";
 import { Plus, ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 
 export default function ThingDetailPage() {
   const params = useParams();

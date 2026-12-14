@@ -22,7 +22,7 @@ import { TrendingUp, Clock, FolderOpen, Target, Flame } from "lucide-react";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
 
 export default function StatsPage() {
-  const { things, todos, logs, getStats, fetchAll } = useTodoStore();
+  const { todos, logs, getStats, fetchAll } = useTodoStore();
   const hasHydrated = useHasHydrated();
   const stats = getStats();
 
@@ -265,8 +265,8 @@ export default function StatsPage() {
                       dataKey="value"
                       label={({ name, value }) => `${name}: ${value}`}
                     >
-                      {priorityData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      {priorityData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
                       ))}
                     </Pie>
                     <Tooltip

@@ -26,13 +26,8 @@ export default function SettingsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState(false);
   const [backups, setBackups] = useState<string[]>([]);
-  const [loadingBackups, setLoadingBackups] = useState(false);
+  const [loadingBackups, setLoadingBackups] = useState(true);
   const [creatingBackup, setCreatingBackup] = useState(false);
-
-  useEffect(() => {
-    fetchAll();
-    loadBackups();
-  }, [fetchAll]);
 
   const loadBackups = async () => {
     setLoadingBackups(true);
@@ -46,6 +41,21 @@ export default function SettingsPage() {
     setLoadingBackups(false);
   };
 
+  useEffect(() => {
+    fetchAll();
+    void (async () => {
+      try {
+        const res = await fetch("/api/backup");
+        const json = await res.json();
+        if (json.success) setBackups(json.data);
+      } catch (err) {
+        console.error("Failed to load backups:", err);
+      } finally {
+        setLoadingBackups(false);
+      }
+    })();
+  }, [fetchAll]);
+
   const createBackup = async () => {
     setCreatingBackup(true);
     try {
@@ -58,6 +68,7 @@ export default function SettingsPage() {
         alert("Backup failed: " + json.error);
       }
     } catch (err) {
+      console.error("Create backup failed:", err);
       alert("Backup failed");
     }
     setCreatingBackup(false);
@@ -85,6 +96,7 @@ export default function SettingsPage() {
         alert("Restore failed: " + json.error);
       }
     } catch (err) {
+      console.error("Restore backup failed:", err);
       alert("Restore failed");
     }
   };
@@ -178,10 +190,50 @@ export default function SettingsPage() {
     alert("All data cleared.");
   };
 
+  const renderBackupsContent = () => {
+    if (loadingBackups) {
+      return (
+        <p className="text-muted-foreground text-sm">Loading backups...</p>
+      );
+    }
+    if (backups.length === 0) {
+      return (
+        <p className="text-muted-foreground text-sm">
+          No backups yet. Click &quot;Backup Now&quot; to create one.
+        </p>
+      );
+    }
+    return (
+      <div className="space-y-2 max-h-64 overflow-y-auto">
+        {backups.map((filename) => (
+          <div
+            key={filename}
+            className="flex items-center justify-between p-2 rounded-lg bg-muted/50 hover:bg-muted/70"
+          >
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="text-xs">
+                {formatBackupName(filename)}
+              </Badge>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => restoreBackup(filename)}
+              className="text-xs"
+            >
+              <RotateCcw className="h-3 w-3 mr-1" />
+              Restore
+            </Button>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   const formatBackupName = (filename: string) => {
     // backup-2026-03-24T01-33-34-462Z.json -> 2026-03-24 01:33:34
-    const match = filename.match(
-      /backup-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})/,
+    const match = /backup-(\d{4}-\d{2}-\d{2})T(\d{2})-(\d{2})-(\d{2})/.exec(
+      filename,
     );
     if (match) {
       return `${match[1]} ${match[2]}:${match[3]}:${match[4]}`;
@@ -226,39 +278,7 @@ export default function SettingsPage() {
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
-          {loadingBackups ? (
-            <p className="text-muted-foreground text-sm">Loading backups...</p>
-          ) : backups.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              No backups yet. Click &quot;Backup Now&quot; to create one.
-            </p>
-          ) : (
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {backups.map((filename) => (
-                <div
-                  key={filename}
-                  className="flex items-center justify-between p-2 rounded-lg bg-muted/50 hover:bg-muted/70"
-                >
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="text-xs">
-                      {formatBackupName(filename)}
-                    </Badge>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => restoreBackup(filename)}
-                    className="text-xs"
-                  >
-                    <RotateCcw className="h-3 w-3 mr-1" />
-                    Restore
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
+        <CardContent>{renderBackupsContent()}</CardContent>
       </Card>
 
       {/* Manual Import / Export */}

@@ -61,9 +61,9 @@ export function NotificationHandler() {
     });
 
     for (const todo of reminderTodos) {
-      if (notified[todo.id]) continue;
+      if (notified[todo.id] || !todo.dueDate) continue;
 
-      const dueDate = new Date(todo.dueDate!);
+      const dueDate = new Date(todo.dueDate);
       let body = "";
 
       if (isPast(dueDate) && !isToday(dueDate)) {
